@@ -177,8 +177,16 @@ h1,
 h2,
 h3 {
   margin: 0;
-  line-height: 1.25;
+  line-height: 1.45;
   font-weight: 800;
+}
+
+/* مسافة بين العنوان والسطر الذي تحته */
+h1 + p,
+h2 + p,
+h1 + .muted,
+h2 + .muted {
+  margin-top: 4px;
 }
 
 h1 {
@@ -699,8 +707,13 @@ textarea.input {
 .rail-bg {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  opacity: 0.9;
+}
+
+.card.featured > *:not(.rail-bg) {
+  position: relative;
 }
 
 @media (min-width: 720px) {

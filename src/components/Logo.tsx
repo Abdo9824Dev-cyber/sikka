@@ -1,11 +1,11 @@
-// شعار سِكّة: خط سكة يصل نقطة البداية بالفرصة.
+// شعار سِكّة: سكة تبدأ بحلقة (نقطة البداية) وتنتهي بنقطة خردلية (الفرصة).
 
-export function RailMark({ size = 28, color = "var(--accent)" }: { size?: number; color?: string }) {
+export function RailMark({ size = 28, color = "currentColor" }: { size?: number; color?: string }) {
   return (
-    <svg width={size} height={(size * 34) / 44} viewBox="0 0 44 34" fill="none" aria-hidden="true">
-      <path d="M10 26c6 0 8-4 12-10s7-9 13-9" stroke={color} strokeWidth="5" strokeLinecap="round" />
-      <circle cx="7" cy="27" r="4.5" stroke={color} strokeWidth="3" fill="none" />
-      <circle cx="37" cy="7" r="4.5" fill="currentColor" />
+    <svg width={size} height={(size * 34) / 40} viewBox="0 0 40 34" fill="none" aria-hidden="true">
+      <path d="M9 26c6-1 9-5 13-11s7-9 11-9.5" stroke={color} strokeWidth="4.5" strokeLinecap="round" />
+      <circle cx="7" cy="27" r="4.2" stroke={color} strokeWidth="3" />
+      <circle cx="33" cy="6.5" r="5" fill="var(--mustard)" />
     </svg>
   );
 }
