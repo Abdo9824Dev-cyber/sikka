@@ -56,7 +56,7 @@ export default function Journey() {
 
       <div className="stack">
         <section className="card featured" style={{ minHeight: 190 }}>
-          <RailLines style={{ bottom: -10, left: -30, opacity: 0.8 }} />
+          <RailLines style={{ opacity: 0.6 }} />
           <div className="row between" style={{ alignItems: "flex-start", position: "relative" }}>
             <div className="stack" style={{ gap: 6 }}>
               <span className="small" style={{ opacity: 0.85 }}>جاهزيتك لمسار</span>

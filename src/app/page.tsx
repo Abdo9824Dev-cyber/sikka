@@ -29,11 +29,11 @@ export default function Landing() {
       </header>
 
       <section className="card featured" style={{ padding: "28px 22px 26px", minHeight: 360 }}>
-        <RailLines style={{ top: 10, left: -20 }} />
-        <span className="chip" style={{ position: "absolute", top: 18, right: 18, background: "var(--cream)", color: "var(--black)" }}>
-          لطلاب الحاسب والتخصصات التقنية
-        </span>
-        <div style={{ marginTop: 92, textAlign: "center" }}>
+        <RailLines withMark align="xMaxYMin slice" style={{ height: 190 }} />
+        <div style={{ marginTop: 150, textAlign: "center", position: "relative" }}>
+          <span className="chip" style={{ background: "var(--cream)", color: "var(--black)", marginBottom: 10 }}>
+            لطلاب الحاسب والتخصصات التقنية
+          </span>
           <div className="hero-title">سِكّة</div>
           <h2 style={{ marginTop: 6 }}>من مهاراتك إلى فرصتك</h2>
           <p style={{ marginTop: 10, opacity: 0.9 }}>
