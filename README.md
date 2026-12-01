@@ -198,8 +198,9 @@ npm run dev
 
 1. أنشئ مشروعًا مجانيًا على [supabase.com](https://supabase.com).
 2. من **SQL Editor** شغّل محتوى الملف `supabase/schema.sql`.
-3. من **Authentication → Sign In / Providers → Email** أوقف **Confirm email** إن أردت أن يدخل الطالب مباشرة دون رسالة تأكيد.
-4. من **Project Settings → API** انسخ الرابط والمفتاح العام (`anon` / `publishable`) إلى `NEXT_PUBLIC_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_ANON_KEY` (في `.env.local` أو في Vercel)، ثم أعد النشر.
+3. من **Authentication → URL Configuration** ضع رابط التطبيق المنشور في **Site URL**، وأضفه في **Redirect URLs** بهذا الشكل: `https://your-app.vercel.app/**`.
+4. من **Authentication → Sign In / Providers → Email** أوقف **Confirm email** إن أردت أن يدخل الطالب مباشرة دون رسالة تأكيد.
+5. من **Project Settings → API** انسخ الرابط والمفتاح العام (`anon` / `publishable`) إلى `NEXT_PUBLIC_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_ANON_KEY` (في `.env.local` أو في Vercel)، ثم أعد النشر.
 
 ### كيف يعمل الذكاء الاصطناعي
 

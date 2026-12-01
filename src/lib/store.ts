@@ -99,7 +99,12 @@ async function saveRemote(acc: Account, data: AppState) {
 
 async function loadRemote(acc: Account): Promise<AppState> {
   const { data, error } = await supabase().from(STATE_TABLE).select("data").eq("user_id", acc.id).maybeSingle();
-  if (error) throw new Error("تعذّر تحميل بياناتك");
+  if (error) {
+    console.error("[sikka] تعذّر تحميل البيانات:", error.code, error.message);
+    // 42501 / 42P01: الجدول غير موجود أو بلا صلاحيات (شغّل supabase/schema.sql)
+    const hint = error.code === "42501" || error.code === "42P01" ? " (إعداد قاعدة البيانات ناقص)" : "";
+    throw new Error(`تعذّر تحميل بياناتك${hint}`);
+  }
   return { ...EMPTY, ...((data?.data as AppState | undefined) ?? {}) };
 }
 
@@ -197,7 +202,7 @@ export async function signUp(emailRaw: string, password: string, profile: Profil
 
   if (SUPABASE_ENABLED) {
     const { data, error } = await supabase()
-      .auth.signUp({ email, password, options: { data: { name: profile.name } } });
+      .auth.signUp({ email, password, options: { data: { name: profile.name }, emailRedirectTo: `${window.location.origin}/signup?mode=login` } });
     if (error) return { ok: false, error: authError(error.message) };
     // تأكيد البريد مفعّل في Supabase: لا توجد جلسة بعد. نحفظ الملف محليًا حتى أول دخول.
     if (!data.session || !data.user) {
