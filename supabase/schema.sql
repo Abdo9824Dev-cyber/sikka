@@ -8,6 +8,10 @@ create table if not exists public.user_state (
   updated_at timestamptz not null default now()
 );
 
+-- صلاحيات الوصول عبر واجهة Supabase (المشاريع الجديدة لا تمنحها تلقائيًا).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.user_state to authenticated;
+
 -- كل مستخدم يرى ويعدّل بياناته فقط.
 alter table public.user_state enable row level security;
 
