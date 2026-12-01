@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Briefcase } from "lucide-react";
 import { RailMark } from "@/components/Logo";
 import { RailLines } from "@/components/RailLines";
 import { LoginLink, StartButton } from "@/components/StartButton";
@@ -47,6 +49,11 @@ export default function Landing() {
           </p>
           <div style={{ marginTop: 20 }}>
             <StartButton className="btn" />
+          </div>
+          <div style={{ marginTop: 10 }}>
+            <Link href="/opportunities/match" className="btn soft">
+              <Briefcase size={18} /> تصفّح الفرص المناسبة لك
+            </Link>
           </div>
         </div>
       </section>
