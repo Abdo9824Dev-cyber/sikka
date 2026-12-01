@@ -26,6 +26,7 @@ export interface Certificate {
   id: string;
   title: string;
   issuer?: string;
+  url?: string;
   skills: string[];
   source: EvidenceSource;
 }

@@ -6,7 +6,7 @@ import { SKILL_BY_ID } from "./data/skills";
 import { addGapToPlan, refreshImpacts } from "./plan";
 import { applyGrants, computeReadiness } from "./readiness";
 import { api, getState, setState } from "./store";
-import type { PlanTask, Profile, Proposal, Readiness } from "./types";
+import type { Certificate, EvidenceSource, PlanTask, Profile, Project, Proposal, Readiness } from "./types";
 
 /** يحدّث المؤشر محليًا مع الإبقاء على شرح «لماذا» الذي كتبه الوكيل */
 function rescore(profile: Profile, previous?: Readiness): Readiness | undefined {
@@ -91,4 +91,86 @@ export function setWeeklyHours(hours: number) {
   if (!profile) return;
   const h = Math.min(40, Math.max(1, hours));
   setState({ profile: { ...profile, weeklyHours: h }, plan: plan && { ...plan, weeklyHours: h } });
+}
+
+// ───────────── المشاريع والشهادات اليدوية (بدون الخطة) ─────────────
+
+let seq = 0;
+const newId = (p: string) => `${p}-${Date.now().toString(36)}-${++seq}`;
+
+/** يحفظ الملف بعد تعديل يدوي ويعيد حساب المؤشر، ويعيد التغيّر في المؤشر */
+function commitProfile(updated: Profile): number {
+  const { plan, readiness } = getState();
+  const next = rescore(updated, readiness);
+  setState({
+    profile: updated,
+    plan: plan && refreshImpacts(updated, plan),
+    readiness: next,
+    previousScore: readiness?.score,
+  });
+  return (next?.score ?? 0) - (readiness?.score ?? 0);
+}
+
+/** يضيف مهارات المشروع أو الشهادة إلى الملف كدليل (مستوى مبتدئ إن لم تكن موجودة) */
+function withEvidence(profile: Profile, skillIds: string[], source: EvidenceSource): Profile["skills"] {
+  const skills = profile.skills.map((s) => ({ ...s, sources: [...s.sources] }));
+  for (const id of skillIds) {
+    const def = SKILL_BY_ID[id];
+    if (!def) continue;
+    const existing = skills.find((s) => s.id === id);
+    if (existing) {
+      if (!existing.sources.includes(source)) existing.sources.push(source);
+    } else {
+      skills.push({ id, name: def.name, category: def.category, level: 1, sources: [source] });
+    }
+  }
+  return skills;
+}
+
+export interface ManualItem {
+  title: string;
+  description?: string;
+  issuer?: string;
+  url?: string;
+  skills: string[];
+}
+
+export function addProject(item: ManualItem): number {
+  const { profile } = getState();
+  if (!profile) return 0;
+  const project: Project = {
+    id: newId("prj"),
+    title: item.title.trim(),
+    description: item.description?.trim() || undefined,
+    url: item.url?.trim() || undefined,
+    skills: item.skills,
+    source: "manual",
+  };
+  return commitProfile({ ...profile, projects: [...profile.projects, project], skills: withEvidence(profile, item.skills, "project") });
+}
+
+export function addCertificate(item: ManualItem): number {
+  const { profile } = getState();
+  if (!profile) return 0;
+  const cert: Certificate = {
+    id: newId("crt"),
+    title: item.title.trim(),
+    issuer: item.issuer?.trim() || undefined,
+    url: item.url?.trim() || undefined,
+    skills: item.skills,
+    source: "manual",
+  };
+  return commitProfile({ ...profile, certificates: [...profile.certificates, cert], skills: withEvidence(profile, item.skills, "certificate") });
+}
+
+export function removeProject(id: string): number {
+  const { profile } = getState();
+  if (!profile) return 0;
+  return commitProfile({ ...profile, projects: profile.projects.filter((p) => p.id !== id) });
+}
+
+export function removeCertificate(id: string): number {
+  const { profile } = getState();
+  if (!profile) return 0;
+  return commitProfile({ ...profile, certificates: profile.certificates.filter((c) => c.id !== id) });
 }

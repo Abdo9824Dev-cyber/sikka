@@ -2,10 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ExternalLink, Loader2, LogOut, RefreshCw, Settings, Trash2 } from "lucide-react";
+import { ExternalLink, Loader2, LogOut, Plus, RefreshCw, Settings, Trash2, X } from "lucide-react";
+import { AddItemSheet } from "@/components/AddItemSheet";
 import { Sheet } from "@/components/Sheet";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { changeTrack } from "@/lib/actions";
+import { addCertificate, addProject, changeTrack, removeCertificate, removeProject } from "@/lib/actions";
 import { LEVEL_LABEL } from "@/lib/data/skills";
 import { TRACK_BY_ID } from "@/lib/data/tracks";
 import { rankTracks } from "@/lib/readiness";
@@ -23,6 +24,13 @@ export default function ProfilePage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [switching, setSwitching] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [adding, setAdding] = useState<"project" | "certificate" | null>(null);
+  const [toast, setToast] = useState("");
+
+  const flash = (delta: number, what: string) => {
+    setToast(delta > 0 ? `✓ ${what} · +${delta} على مؤشرك` : `✓ ${what}`);
+    setTimeout(() => setToast(""), 2600);
+  };
 
   if (!profile) return null;
   const track = profile.trackId ? TRACK_BY_ID[profile.trackId] : undefined;
@@ -44,6 +52,7 @@ export default function ProfilePage() {
 
   return (
     <main className="screen">
+      {toast && <div className="toast" role="status">{toast}</div>}
       <header className="topbar">
         <h1>ملفي</h1>
         <button className="icon-btn" onClick={() => setSettingsOpen(true)} aria-label="الإعدادات">
@@ -94,9 +103,10 @@ export default function ProfilePage() {
             ) : (
               <p className="muted small">لا توجد مهارات بعد.</p>
             ))}
-          {tab === "المشاريع" &&
-            (profile.projects.length ? (
-              profile.projects.map((p) => (
+          {tab === "المشاريع" && (
+            <>
+              {profile.projects.length === 0 && <p className="muted small">لا توجد مشاريع بعد. أضفها هنا، أو ستُضاف تلقائيًا عند إنجاز مشاريع خطتك.</p>}
+              {profile.projects.map((p) => (
                 <div key={p.id} className="list-row" style={{ alignItems: "flex-start" }}>
                   <div className="grow">
                     <strong>{p.title}</strong>
@@ -108,30 +118,44 @@ export default function ProfilePage() {
                       <ExternalLink size={16} />
                     </a>
                   )}
+                  <RemoveButton label={p.title} onConfirm={() => { removeProject(p.id); flash(0, `حُذف «${p.title}»`); }} />
                 </div>
-              ))
-            ) : (
-              <p className="muted small">لا توجد مشاريع بعد. ستُضاف تلقائيًا عند إنجاز مشاريع خطتك.</p>
-            ))}
-          {tab === "الشهادات" &&
-            (profile.certificates.length + profile.experiences.length ? (
-              <>
-                {profile.certificates.map((c) => (
-                  <div key={c.id} className="list-row">
-                    <strong className="grow">{c.title}</strong>
-                    <span className="muted tiny">{SOURCE_LABEL[c.source]}</span>
+              ))}
+              <button className="btn soft sm" style={{ marginTop: 10, background: "var(--bg)", border: "1.5px solid var(--line)" }} onClick={() => setAdding("project")}>
+                <Plus size={14} /> أضف مشروعًا
+              </button>
+            </>
+          )}
+          {tab === "الشهادات" && (
+            <>
+              {profile.certificates.length + profile.experiences.length === 0 && <p className="muted small">لا توجد شهادات أو خبرات بعد.</p>}
+              {profile.certificates.map((c) => (
+                <div key={c.id} className="list-row">
+                  <div className="grow">
+                    <strong>{c.title}</strong>
+                    <span className="muted tiny" style={{ display: "block" }}>
+                      {[c.issuer, SOURCE_LABEL[c.source]].filter(Boolean).join(" · ")}
+                    </span>
                   </div>
-                ))}
-                {profile.experiences.map((e, i) => (
-                  <div key={i} className="list-row">
-                    <strong className="grow">{e.title}</strong>
-                    <span className="muted tiny">خبرة{e.months ? ` · ${e.months} أشهر` : ""}</span>
-                  </div>
-                ))}
-              </>
-            ) : (
-              <p className="muted small">لا توجد شهادات أو خبرات بعد.</p>
-            ))}
+                  {c.url && (
+                    <a href={c.url} target="_blank" rel="noopener noreferrer" aria-label={`فتح ${c.title}`}>
+                      <ExternalLink size={16} />
+                    </a>
+                  )}
+                  <RemoveButton label={c.title} onConfirm={() => { removeCertificate(c.id); flash(0, `حُذفت «${c.title}»`); }} />
+                </div>
+              ))}
+              {profile.experiences.map((e, i) => (
+                <div key={i} className="list-row">
+                  <strong className="grow">{e.title}</strong>
+                  <span className="muted tiny">خبرة{e.months ? ` · ${e.months} أشهر` : ""}</span>
+                </div>
+              ))}
+              <button className="btn soft sm" style={{ marginTop: 10, background: "var(--bg)", border: "1.5px solid var(--line)" }} onClick={() => setAdding("certificate")}>
+                <Plus size={14} /> أضف شهادة
+              </button>
+            </>
+          )}
           {tab === "السيرة" && (
             <div className="stack">
               <p className="small">{profile.cvFileName ? `السيرة المرفوعة: ${profile.cvFileName}` : "لم ترفع سيرة ذاتية."}</p>
@@ -147,6 +171,18 @@ export default function ProfilePage() {
           )}
         </section>
       </div>
+
+      <AddItemSheet
+        kind={adding ?? "project"}
+        open={adding !== null}
+        onClose={() => setAdding(null)}
+        onSave={(item) => {
+          const kind = adding;
+          setAdding(null);
+          const delta = kind === "certificate" ? addCertificate(item) : addProject(item);
+          flash(delta, kind === "certificate" ? "أُضيفت الشهادة" : "أُضيف المشروع");
+        }}
+      />
 
       <Sheet open={trackOpen} onClose={() => setTrackOpen(false)} title="غيّر مسارك" subtitle="نسبة تطابق ملفك مع كل مسار">
         <div className="stack">
@@ -211,5 +247,20 @@ export default function ProfilePage() {
         </div>
       </Sheet>
     </main>
+  );
+}
+
+function RemoveButton({ label, onConfirm }: { label: string; onConfirm: () => void }) {
+  return (
+    <button
+      className="icon-btn"
+      style={{ width: 30, height: 30, background: "transparent" }}
+      aria-label={`حذف ${label}`}
+      onClick={() => {
+        if (confirm(`حذف «${label}» من ملفك؟`)) onConfirm();
+      }}
+    >
+      <X size={15} />
+    </button>
   );
 }
