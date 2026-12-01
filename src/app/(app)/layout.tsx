@@ -9,7 +9,7 @@ import { useAppState } from "@/lib/store";
 
 const NAV = [
   { href: "/profile", label: "ملفي", icon: User },
-  { href: "/opportunities", label: "الفرص", icon: Briefcase },
+  { href: "/opportunities/match", label: "الفرص", icon: Briefcase },
   { href: "/plan", label: "خطتي", icon: Route },
   { href: "/journey", label: "رحلتي", icon: Gauge },
 ];
