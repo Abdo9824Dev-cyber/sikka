@@ -17,7 +17,7 @@ export default function Opportunities() {
       </header>
       <div className="stack">
         <div className="card next">
-          <span className="chip" style={{ background: "var(--white)", color: "var(--black)" }}>قيد التطوير</span>
+          <span className="chip outline">قيد التطوير</span>
           <h2 style={{ marginTop: 10 }}>وكيل الفرص قادم قريبًا</h2>
           <p className="small" style={{ marginTop: 4 }}>
             يعمل فريقنا على هذا الوكيل الآن. حتى ذلك الحين، ارفع مؤشرك من خطتك حتى تكون جاهزًا حين تصل الفرص.

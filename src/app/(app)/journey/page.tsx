@@ -61,7 +61,7 @@ export default function Journey() {
             <div className="stack" style={{ gap: 6 }}>
               <span className="small" style={{ opacity: 0.85 }}>جاهزيتك لمسار</span>
               <h2>{track.name}</h2>
-              <span className="chip" style={{ background: "var(--cream)", color: "var(--black)", alignSelf: "flex-start" }}>
+              <span className="chip outline" style={{ alignSelf: "flex-start" }}>
                 <span className="dot" style={{ background: band.color }} /> {bandLabel(readiness.band)}
               </span>
               {delta !== 0 && (
@@ -72,7 +72,7 @@ export default function Journey() {
             </div>
             <Ring score={readiness.score} />
           </div>
-          <button className="btn light sm" style={{ marginTop: 14, position: "relative" }} onClick={() => setDetailOpen(true)}>
+          <button className="btn sm" style={{ marginTop: 14, position: "relative" }} onClick={() => setDetailOpen(true)}>
             تفصيل المؤشر <ChevronLeft size={16} />
           </button>
         </section>
@@ -81,7 +81,7 @@ export default function Journey() {
           <Link href="/plan" className="card next" style={{ textDecoration: "none" }}>
             <div className="row between">
               <span className="small" style={{ fontWeight: 700 }}>خطوتك التالية</span>
-              <span className="chip" style={{ background: "var(--white)", color: "var(--black)" }}><span className="ltr">+{n.impact}</span> على مؤشرك</span>
+              <span className="chip outline"><span className="ltr">+{n.impact}</span> على مؤشرك</span>
             </div>
             <h2 style={{ marginTop: 8 }}>{n.title}</h2>
             <span className="row small" style={{ marginTop: 6, gap: 6 }}>

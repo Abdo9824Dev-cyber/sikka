@@ -228,8 +228,10 @@ p {
 
 /* ───── البطاقات ───── */
 
+/* البطاقات شفافة بإطار رفيع، والخلفية تظهر من خلفها */
 .card {
-  background: var(--card);
+  background: transparent;
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
   padding: 18px;
 }
@@ -244,17 +246,24 @@ p {
 }
 
 .card.featured {
-  background: var(--featured);
-  color: var(--on-featured);
+  border-color: var(--accent);
   position: relative;
   overflow: hidden;
 }
 
 .card.next {
-  background: var(--next);
-  color: var(--on-next);
+  border: 2px solid var(--mustard);
   position: relative;
   overflow: hidden;
+}
+
+/* بطاقة الصفحة الرئيسية بلا إطار: السكة والعنوان على الخلفية مباشرة */
+.card.hero {
+  position: relative;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  overflow: visible;
 }
 
 .card.selected {
@@ -341,6 +350,11 @@ p {
   font-size: 13px;
   background: var(--chip);
   white-space: nowrap;
+}
+
+.chip.outline {
+  background: transparent;
+  border: 1px solid var(--line);
 }
 
 .chip.accent {
@@ -712,7 +726,8 @@ textarea.input {
   pointer-events: none;
 }
 
-.card.featured > *:not(.rail-bg) {
+.card.featured > *:not(.rail-bg),
+.card.hero > *:not(.rail-bg) {
   position: relative;
 }
 
