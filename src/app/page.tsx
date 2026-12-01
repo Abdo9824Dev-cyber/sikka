@@ -1,4 +1,4 @@
-import { Logo, RailMark } from "@/components/Logo";
+import { RailMark } from "@/components/Logo";
 import { RailLines } from "@/components/RailLines";
 import { LoginLink, StartButton } from "@/components/StartButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -20,8 +20,7 @@ const STEPS = [
 export default function Landing() {
   return (
     <main className="screen landing">
-      <header className="topbar">
-        <Logo />
+      <header className="topbar" style={{ justifyContent: "flex-end" }}>
         <div className="row">
           <ThemeToggle />
           <LoginLink />
@@ -37,9 +36,8 @@ export default function Landing() {
             WebkitMaskImage: "linear-gradient(to bottom, black 55%, transparent)",
           }}
         />
-        <div style={{ paddingTop: 150, textAlign: "center" }}>
-          <p className="eyebrow">لطلاب الحاسب والتخصصات التقنية</p>
-          <div className="row" style={{ justifyContent: "center", gap: 12, marginTop: 4 }}>
+        <div style={{ paddingTop: 175, textAlign: "center" }}>
+          <div className="row" style={{ justifyContent: "center", gap: 12 }}>
             <span className="hero-title">سِكّة</span>
             <RailMark size={58} />
           </div>
