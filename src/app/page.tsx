@@ -1,4 +1,4 @@
-import { Logo } from "@/components/Logo";
+import { Logo, RailMark } from "@/components/Logo";
 import { RailLines } from "@/components/RailLines";
 import { LoginLink, StartButton } from "@/components/StartButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -28,19 +28,27 @@ export default function Landing() {
         </div>
       </header>
 
-      <section className="card featured" style={{ padding: "28px 22px 26px", minHeight: 360 }}>
-        <RailLines withMark align="xMaxYMin slice" style={{ height: 190 }} />
-        <div style={{ marginTop: 150, textAlign: "center", position: "relative" }}>
-          <span className="chip" style={{ background: "var(--cream)", color: "var(--black)", marginBottom: 10 }}>
-            لطلاب الحاسب والتخصصات التقنية
-          </span>
-          <div className="hero-title">سِكّة</div>
-          <h2 style={{ marginTop: 6 }}>من مهاراتك إلى فرصتك</h2>
-          <p style={{ marginTop: 10, opacity: 0.9 }}>
+      <section className="card hero">
+        <RailLines
+          align="xMidYMid slice"
+          style={{
+            height: 170,
+            maskImage: "linear-gradient(to bottom, black 55%, transparent)",
+            WebkitMaskImage: "linear-gradient(to bottom, black 55%, transparent)",
+          }}
+        />
+        <div style={{ paddingTop: 150, textAlign: "center" }}>
+          <p className="eyebrow">لطلاب الحاسب والتخصصات التقنية</p>
+          <div className="row" style={{ justifyContent: "center", gap: 12, marginTop: 4 }}>
+            <span className="hero-title">سِكّة</span>
+            <RailMark size={58} />
+          </div>
+          <h2 className="accent-text" style={{ marginTop: 6 }}>من مهاراتك إلى فرصتك</h2>
+          <p className="muted" style={{ marginTop: 10 }}>
             ارفع سيرتك أو اربط GitHub، واعرف جاهزيتك وفجواتك مقابل سوق العمل، واحصل على خطة تعلّم وفرص تناسب مستواك فعلًا.
           </p>
           <div style={{ marginTop: 20 }}>
-            <StartButton />
+            <StartButton className="btn" />
           </div>
         </div>
       </section>

@@ -1,6 +1,6 @@
 // حلقة مؤشر الجاهزية.
 
-export function Ring({ score, size = 104, track = "rgba(246,239,226,0.25)", color = "var(--mustard)" }: { score: number; size?: number; track?: string; color?: string }) {
+export function Ring({ score, size = 104, track = "var(--line)", color = "var(--mustard)" }: { score: number; size?: number; track?: string; color?: string }) {
   const r = (size - 14) / 2;
   const c = 2 * Math.PI * r;
   const dash = (Math.max(0, Math.min(100, score)) / 100) * c;

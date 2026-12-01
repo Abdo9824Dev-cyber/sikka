@@ -1,5 +1,4 @@
-// رسم السكة الكامل: خطوط متوازية تعبر البطاقة، وسكة خردلية بمحطات،
-// وتنتهي (اختياريًا) بشعار سِكّة كما في الهوية البصرية.
+// رسم السكة الكامل: خطوط متوازية تعبر البطاقة، وسكة خردلية بمحطات.
 
 import { useId } from "react";
 
@@ -13,12 +12,10 @@ const STATIONS: [number, number][] = [
 ];
 
 export function RailLines({
-  withMark = false,
-  faint = "rgba(246, 239, 226, 0.16)",
+  faint = "color-mix(in srgb, var(--text) 14%, transparent)",
   align = "xMidYMid slice",
   style,
 }: {
-  withMark?: boolean;
   faint?: string;
   /** preserveAspectRatio: أي جزء من الرسم يبقى ظاهرًا عند القص */
   align?: string;
@@ -45,15 +42,8 @@ export function RailLines({
       ))}
       <path d={TRACK} stroke={`url(#rail-${gid})`} strokeWidth="3.2" fill="none" strokeLinecap="round" />
       {STATIONS.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={i === 1 ? 4.5 : 3.2} fill="#d9d4c3" stroke="var(--featured)" strokeWidth="1.5" />
+        <circle key={i} cx={x} cy={y} r={i === 1 ? 4.5 : 3.2} fill="var(--muted)" stroke="var(--bg)" strokeWidth="1.5" />
       ))}
-      {withMark && (
-        <g transform="translate(354 22) scale(1.2)">
-          <path d="M6 30c6-1 8-5 12-11s7-9 12-10" stroke="#f6efe2" strokeWidth="4.5" fill="none" strokeLinecap="round" />
-          <circle cx="5" cy="31" r="4.2" stroke="#f6efe2" strokeWidth="3" fill="none" />
-          <circle cx="31" cy="8" r="5.5" fill="var(--mustard)" />
-        </g>
-      )}
     </svg>
   );
 }
