@@ -2,21 +2,22 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ExternalLink, Loader2, LogOut, RefreshCw, Settings } from "lucide-react";
+import { ExternalLink, Loader2, LogOut, RefreshCw, Settings, Trash2 } from "lucide-react";
 import { Sheet } from "@/components/Sheet";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { changeTrack } from "@/lib/actions";
 import { LEVEL_LABEL } from "@/lib/data/skills";
 import { TRACK_BY_ID } from "@/lib/data/tracks";
 import { rankTracks } from "@/lib/readiness";
-import { resetState, useAppState } from "@/lib/store";
+import { deleteMyData, signOut, useAppState } from "@/lib/store";
 
 const SOURCE_LABEL: Record<string, string> = { cv: "السيرة", github: "GitHub", manual: "يدوي", project: "مشروع", certificate: "شهادة", task: "مهمة" };
 const TABS = ["المهارات", "المشاريع", "الشهادات", "السيرة"] as const;
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { profile } = useAppState();
+  const { profile, account } = useAppState();
+  const [leaving, setLeaving] = useState(false);
   const [tab, setTab] = useState<(typeof TABS)[number]>("المهارات");
   const [trackOpen, setTrackOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -175,17 +176,38 @@ export default function ProfilePage() {
             <span>المظهر</span>
             <ThemeToggle />
           </div>
+          {account && <p className="muted small">مسجّل الدخول بـ <span className="ltr">{account.email}</span></p>}
           <button
-            className="btn ghost block"
-            onClick={() => {
-              if (confirm("سيُحذف ملفك وخطتك من هذا الجهاز. هل أنت متأكد؟")) {
-                resetState();
+            className="btn block"
+            disabled={leaving}
+            onClick={async () => {
+              setLeaving(true);
+              await signOut();
+              router.replace("/");
+            }}
+          >
+            <LogOut size={16} /> تسجيل الخروج
+          </button>
+          <p className="muted tiny" style={{ textAlign: "center" }}>بياناتك تبقى محفوظة، وتعود إليها عند تسجيل الدخول.</p>
+          <button
+            className="btn ghost block sm"
+            style={{ color: "var(--band-start)", marginTop: 12 }}
+            disabled={leaving}
+            onClick={async () => {
+              if (!confirm("سيُحذف ملفك وخطتك نهائيًا ولا يمكن استرجاعهما. هل أنت متأكد؟")) return;
+              setLeaving(true);
+              try {
+                await deleteMyData();
                 router.replace("/");
+              } catch (e) {
+                setError(e instanceof Error ? e.message : "تعذّر الحذف");
+                setLeaving(false);
               }
             }}
           >
-            <LogOut size={16} /> خروج وحذف بياناتي من الجهاز
+            <Trash2 size={14} /> حذف بياناتي نهائيًا
           </button>
+          {error && <p className="error">{error}</p>}
         </div>
       </Sheet>
     </main>

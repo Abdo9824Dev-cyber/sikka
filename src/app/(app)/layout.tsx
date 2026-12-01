@@ -17,14 +17,15 @@ const NAV = [
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { profile, hydrated } = useAppState();
+  const { profile, account, hydrated } = useAppState();
   const [assistantOpen, setAssistantOpen] = useState(false);
 
   useEffect(() => {
     if (!hydrated) return;
-    if (!profile) router.replace("/signup");
+    if (!account) router.replace("/signup?mode=login");
+    else if (!profile) router.replace("/signup");
     else if (!profile.trackId) router.replace("/onboarding");
-  }, [hydrated, profile, router]);
+  }, [hydrated, account, profile, router]);
 
   if (!hydrated || !profile?.trackId) {
     return <main className="screen" aria-busy="true" />;

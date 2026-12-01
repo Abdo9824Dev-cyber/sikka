@@ -6,8 +6,8 @@ import { useAppState } from "@/lib/store";
 
 /** يوجّه الطالب حسب حالته: تسجيل، أو إكمال الملف، أو رحلته */
 export function useStartHref() {
-  const { profile, hydrated } = useAppState();
-  if (!hydrated || !profile) return "/signup";
+  const { profile, account, hydrated } = useAppState();
+  if (!hydrated || !account || !profile) return "/signup";
   return profile.trackId ? "/journey" : "/onboarding";
 }
 
@@ -22,11 +22,12 @@ export function StartButton({ className = "btn light", children }: { className?:
 }
 
 export function LoginLink() {
-  const { profile, hydrated } = useAppState();
-  const href = hydrated && profile ? (profile.trackId ? "/journey" : "/onboarding") : "/signup?mode=login";
+  const { profile, account, hydrated } = useAppState();
+  const signedIn = hydrated && account && profile;
+  const href = signedIn ? (profile.trackId ? "/journey" : "/onboarding") : "/signup?mode=login";
   return (
     <Link href={href} className="btn soft sm">
-      {hydrated && profile ? "رحلتي" : "تسجيل الدخول"}
+      {signedIn ? "رحلتي" : "تسجيل الدخول"}
     </Link>
   );
 }
